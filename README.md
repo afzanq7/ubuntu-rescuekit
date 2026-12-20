@@ -168,7 +168,31 @@ The monitoring script checks:
 - Filesystem utilization (85% threshold).
 - Failed systemd services.
 
-### 3. Enable Automatic Monitoring
+
+### 3. Alert and Recovery Handling
+
+The monitoring script uses state files to prevent repeated Slack
+notifications for the same ongoing issue.
+
+- Sends a warning when a threshold is first exceeded.
+- Suppresses duplicate alerts while the issue continues.
+- Sends a recovery notification when the condition returns to normal.
+- Maintains separate alert states for CPU, memory, disk and services.
+- Retries notification delivery on subsequent monitoring runs if
+  Slack notification delivery fails.
+
+Alert state files are stored in:
+
+`~/.local/state/ubuntu-rescuekit/`
+
+The state directory is restricted to the current user.
+
+**Note:** Automated monitoring runs every five minutes through cron.
+
+
+
+
+### 4. Enable Automatic Monitoring
 
 Open your user crontab:
 
