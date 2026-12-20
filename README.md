@@ -121,15 +121,89 @@ To list the contents of a support bundle:
 ```bash
 tar -tzf support-bundles/<bundle-name>.tar.gz
 ```
+
 ## Automated Monitoring Setup
 
-Configure Slack notifications using a private environment file:
+Ubuntu RescueKit includes an automated monitoring script that checks system health and sends Slack notifications when configured thresholds are exceeded.
+
+### 1. Configure Slack Webhook
+
+Create a private configuration directory:
 
 ```bash
 mkdir -p ~/.config/ubuntu-rescuekit
 chmod 700 ~/.config/ubuntu-rescuekit
+```
+
+Create the environment file:
+
+```bash
 nano ~/.config/ubuntu-rescuekit/alerts.env
+```
+
+Add your Slack Incoming Webhook URL:
+
+```bash
+export SLACK_WEBHOOK_URL="YOUR_SLACK_WEBHOOK_URL"
+```
+
+Secure the configuration file:
+
+```bash
 chmod 600 ~/.config/ubuntu-rescuekit/alerts.env
+```
+
+**Important:** Never commit your webhook URL or share it publicly.
+
+### 2. Run Monitoring Manually
+
+```bash
+./monitor.sh
+```
+
+The monitoring script checks:
+
+- CPU utilization (85% threshold).
+- Memory utilization (85% threshold).
+- Filesystem utilization (85% threshold).
+- Failed systemd services.
+
+### 3. Enable Automatic Monitoring
+
+Open your user crontab:
+
+```bash
+crontab -e
+```
+
+Add the following entry to execute monitoring every five minutes:
+
+```cron
+*/5 * * * * /bin/bash /home/ubuntu/rescuekit-remote/monitor.sh >> /home/ubuntu/rescuekit-remote/reports/monitor.log 2>&1
+```
+
+Create the reports directory first:
+
+```bash
+mkdir -p ~/rescuekit-remote/reports
+```
+
+Check scheduled tasks:
+
+```bash
+crontab -l
+```
+
+Check monitoring logs:
+
+```bash
+tail -f ~/rescuekit-remote/reports/monitor.log
+```
+
+**Note:** Cron requires the monitoring script to use the configured environment file. The webhook credentials remain outside the Git repository.
+
+
+
 
 ## Project Structure
 
