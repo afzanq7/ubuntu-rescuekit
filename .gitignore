@@ -1,2 +1,10 @@
+# Generated runtime data
 reports/
 support-bundles/
+*.log
+
+# Secrets and private keys
+*.pem
+*.key
+*.env
+.env

@@ -36,6 +36,43 @@ echo "------------------------------------------"
 # FUNCTION DEFINITIONS
 # ========================================================
 
+# ========================================================
+# SLACK ALERT CONFIGURATION
+# ========================================================
+
+ALERT_CONFIG="$HOME/.config/ubuntu-rescuekit/alerts.env"
+
+if [[ -f "$ALERT_CONFIG" ]]; then
+    source "$ALERT_CONFIG"
+else
+    echo "WARNING: Slack configuration file not found."
+fi
+
+send_slack_alert() {
+    local message="$1"
+
+    if [[ -z "${SLACK_WEBHOOK_URL:-}" ]]; then
+        echo "WARNING: Slack webhook is not configured."
+        return 1
+    fi
+
+    local payload
+    payload=$(jq -n --arg text "$message" '{text: $text}')
+
+    if curl -fsS -X POST \
+        -H "Content-Type: application/json" \
+        --data "$payload" \
+        "$SLACK_WEBHOOK_URL" >/dev/null; then
+        echo "OK: Slack alert delivered."
+    else
+        echo "ERROR: Slack alert delivery failed."
+        return 1
+    fi
+}
+
+
+
+
 # 1. CPU AND SYSTEM LOAD
 check_cpu() {
     echo

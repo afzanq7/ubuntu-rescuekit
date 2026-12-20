@@ -48,6 +48,21 @@ The goal is to make initial Linux server troubleshooting easier by collecting us
 - Includes the generated diagnostic report.
 - Packages the collected information into a compressed `.tar.gz` archive.
 
+### 9. Automated System Monitoring
+- Monitors CPU utilization.
+- Monitors memory utilization.
+- Monitors filesystem usage.
+- Detects failed systemd services.
+- Supports configurable Slack notifications.
+- Can execute automatically through cron.
+
+### 10. Slack Alert Integration
+- Sends alerts when configured thresholds are exceeded.
+- Uses a separate environment configuration file.
+- Keeps webhook credentials outside the Git repository.
+- Uses curl and jq for Slack webhook communication.
+
+
 ## Requirements
 
 - Ubuntu Server
@@ -55,6 +70,9 @@ The goal is to make initial Linux server troubleshooting easier by collecting us
 - systemd
 - Standard Linux utilities: `ip`, `ss`, `df`, `free`, `journalctl`, `tar`
 - Appropriate permissions to access system diagnostic information
+- curl
+- jq
+- cron ( for scheduling monitoring )
 
 Some diagnostic commands may require `sudo` privileges.
 
@@ -103,6 +121,15 @@ To list the contents of a support bundle:
 ```bash
 tar -tzf support-bundles/<bundle-name>.tar.gz
 ```
+## Automated Monitoring Setup
+
+Configure Slack notifications using a private environment file:
+
+```bash
+mkdir -p ~/.config/ubuntu-rescuekit
+chmod 700 ~/.config/ubuntu-rescuekit
+nano ~/.config/ubuntu-rescuekit/alerts.env
+chmod 600 ~/.config/ubuntu-rescuekit/alerts.env
 
 ## Project Structure
 
